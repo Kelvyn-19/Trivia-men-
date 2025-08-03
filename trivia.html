@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Trivia Interactiva</title>
+  <style>
+    .menu {
+  background-color: #0078d4;
+  padding: 10px;
+  text-align: center;
+}
+
+.menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.menu li {
+  display: inline;
+  margin: 0 15px;
+}
+
+.menu a {
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.menu a:hover {
+  text-decoration: underline;
+}
+
+    body {
+      font-family: Arial, sans-serif;
+      padding: 2rem;
+      background: #f0f4f8;
+      text-align: center;
+    }
+    #quiz-container {
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      max-width: 600px;
+      margin: auto;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .option {
+      margin: 10px 0;
+      padding: 10px;
+      background: #eee;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: background 0.3s;
+    }
+    .option:hover {
+      background: #ddd;
+    }
+    #feedback {
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+    #timer {
+      font-size: 1.5rem;
+      color: #e74c3c;
+      margin: 10px 0;
+    }
+    #score-history {
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+    <h1>Juego de Trivia</h1>
+  <a href="index.html">⬅ Volver al Menú</a>
+  <nav class="menu">
+  <ul>
+    <li><a href="carrito.html">🛒 Carrito</a></li>
+    <li><a href="tareas.html">📋 Tareas</a></li>
+    <li><a href="trivia.html">🧠 Trivia</a></li>
+  </ul>
+</nav>
+
+  <div id="quiz-container">
+    <h1>Trivia Interactiva</h1>
+
+    <div>
+      <h3>Selecciona un nivel de dificultad:</h3>
+      <label><input type="radio" name="nivel" value="fácil"> Fácil</label><br>
+      <label><input type="radio" name="nivel" value="medio"> Medio</label><br>
+      <label><input type="radio" name="nivel" value="difícil"> Difícil</label><br><br>
+    </div>
+
+    <div id="question"></div>
+    <div id="options"></div>
+    <div id="timer"></div>
+    <div id="feedback"></div>
+    <button onclick="startQuiz()">Iniciar Trivia</button>
+
+    <div id="score-history">
+      <h3>Historial de Puntajes</h3>
+      <ul id="history-list"></ul>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      // Nivel fácil
+      {
+        question: "¿Cuál es la capital de Francia?",
+        options: ["Madrid", "París", "Roma", "Berlín"],
+        answer: "París",
+        nivel: "fácil"
+      },
+      {
+        question: "¿Cuál es el resultado de 5 x 6?",
+        options: ["30", "11", "56", "25"],
+        answer: "30",
+        nivel: "fácil"
+      },
+      {
+        question: "¿Qué lenguaje se usa en la web para estilos?",
+        options: ["HTML", "Python", "CSS", "Java"],
+        answer: "CSS",
+        nivel: "fácil"
+      },
+      // Nivel medio
+      {
+        question: "¿Quién escribió 'Cien años de soledad'?",
+        options: ["Pablo Neruda", "Gabriel García Márquez", "Mario Vargas Llosa", "Julio Cortázar"],
+        answer: "Gabriel García Márquez",
+        nivel: "medio"
+      },
+      {
+        question: "¿Cuál es el planeta más grande del sistema solar?",
+        options: ["Marte", "Júpiter", "Venus", "Saturno"],
+        answer: "Júpiter",
+        nivel: "medio"
+      },
+      {
+        question: "¿Cuál es el símbolo químico del oro?",
+        options: ["Ag", "Au", "O", "Fe"],
+        answer: "Au",
+        nivel: "medio"
+      },
+      // Nivel difícil
+      {
+        question: "¿En qué año se firmó la Declaración de Independencia de EE.UU.?",
+        options: ["1776", "1812", "1492", "1620"],
+        answer: "1776",
+        nivel: "difícil"
+      },
+      {
+        question: "¿Qué país tiene más premios Nobel de Literatura?",
+        options: ["Francia", "EE.UU.", "Reino Unido", "Alemania"],
+        answer: "Francia",
+        nivel: "difícil"
+      },
+      {
+        question: "¿Cuál es la fórmula química del ácido sulfúrico?",
+        options: ["HCl", "H2SO4", "NaCl", "HNO3"],
+        answer: "H2SO4",
+        nivel: "difícil"
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    let timeLeft = 10;
+    let filteredQuestions = [];
+
+    function startQuiz() {
+      const selectedLevel = document.querySelector('input[name="nivel"]:checked');
+      if (!selectedLevel) {
+        alert("Selecciona un nivel de dificultad.");
+        return;
+      }
+
+      filteredQuestions = questions.filter(q => q.nivel === selectedLevel.value);
+      if (filteredQuestions.length === 0) {
+        alert("No hay preguntas para ese nivel.");
+        return;
+      }
+
+      score = 0;
+      currentQuestionIndex = 0;
+      showQuestion();
+      loadScoreHistory();
+    }
+
+    function showQuestion() {
+      if (currentQuestionIndex >= filteredQuestions.length) {
+        endQuiz();
+        return;
+      }
+
+      document.getElementById("feedback").innerText = "";
+      const q = filteredQuestions[currentQuestionIndex];
+      document.getElementById("question").innerText = q.question;
+
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      q.options.forEach(opt => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.innerText = opt;
+        div.onclick = () => selectAnswer(opt);
+        optionsDiv.appendChild(div);
+      });
+
+      startTimer();
+    }
+
+    function selectAnswer(selected) {
+      clearInterval(timer);
+      const correct = filteredQuestions[currentQuestionIndex].answer;
+      const feedback = document.getElementById("feedback");
+
+      if (selected === correct) {
+        feedback.innerText = "¡Correcto!";
+        feedback.style.color = "green";
+        score++;
+      } else {
+        feedback.innerText = `Incorrecto. La respuesta correcta era: ${correct}`;
+        feedback.style.color = "red";
+      }
+
+      currentQuestionIndex++;
+      setTimeout(showQuestion, 2000);
+    }
+
+    function startTimer() {
+      timeLeft = 10;
+      document.getElementById("timer").innerText = `Tiempo: ${timeLeft}s`;
+
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").innerText = `Tiempo: ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          document.getElementById("feedback").innerText = "¡Tiempo agotado!";
+          document.getElementById("feedback").style.color = "orange";
+          currentQuestionIndex++;
+          setTimeout(showQuestion, 2000);
+        }
+      }, 1000);
+    }
+
+    function endQuiz() {
+      alert(`Trivia finalizada. Puntaje: ${score}/${filteredQuestions.length}`);
+      saveScore(score);
+      loadScoreHistory();
+      document.getElementById("question").innerText = "";
+      document.getElementById("options").innerHTML = "";
+      document.getElementById("timer").innerText = "";
+      document.getElementById("feedback").innerText = "";
+    }
+
+    function saveScore(score) {
+      const scores = JSON.parse(localStorage.getItem("scoreHistory") || "[]");
+      scores.push({ date: new Date().toLocaleString(), score });
+      localStorage.setItem("scoreHistory", JSON.stringify(scores));
+    }
+
+    function loadScoreHistory() {
+      const scores = JSON.parse(localStorage.getItem("scoreHistory") || "[]");
+      const list = document.getElementById("history-list");
+      list.innerHTML = "";
+      scores.slice(-5).reverse().forEach(entry => {
+        const li = document.createElement("li");
+        li.innerText = `${entry.date}: ${entry.score} pts`;
+        list.appendChild(li);
+      });
+    }
+
+    window.onload = loadScoreHistory;
+  </script>
+</body>
+<div id="menu-container"></div>
+<script>
+  fetch('menu.html')
+    .then(res => res.text())
+    .then(html => {
+      document.getElementById('menu-container').innerHTML = html;
+    });
+</script>
+
+</html>

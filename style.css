@@ -1,0 +1,66 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 20px;
+  background: #f0f0f0;
+}
+
+h1, h2 {
+  color: #333;
+}
+
+.producto, .carrito-item {
+  border: 1px solid #ccc;
+  padding: 10px;
+  margin: 10px 0;
+  background: #fff;
+  display: flex;
+  align-items: center;
+}
+
+.producto img {
+  width: 100px;
+  height: auto;
+  margin-right: 15px;
+}
+
+button {
+  margin-top: 10px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.total {
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.descuento {
+  color: green;
+  font-weight: bold;
+}
+.menu {
+  background-color: #0078d4;
+  padding: 10px;
+  text-align: center;
+}
+
+.menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.menu li {
+  display: inline;
+  margin: 0 15px;
+}
+
+.menu a {
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.menu a:hover {
+  text-decoration: underline;
+}

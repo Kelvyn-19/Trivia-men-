@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Carrito de Compras</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <h1>Carrito de compras</h1>
+  <a href="index.html">Volver al Menu</a>
+  <nav class="menu">
+  <ul>
+    <li><a href="carrito.html">🛒 Carrito</a></li>
+    <li><a href="tareas.html">📋 Tareas</a></li>
+    <li><a href="trivia.html">🧠 Trivia</a></li>
+  </ul>
+</nav>
+
+
+  <h1>🛒 Carrito de Compras</h1>
+
+  <div id="productos"></div>
+
+  <h2>🛍️ Tu Carrito</h2>
+  <div id="carrito"></div>
+  <p id="total" class="total"></p>
+  <button onclick="mostrarFormularioPago()">Proceder al Pago</button>
+
+  <div id="formularioPago" style="display:none;">
+    <h3>Formulario de Pago Falso</h3>
+    <input type="text" placeholder="Nombre en la tarjeta"><br><br>
+    <input type="text" placeholder="Número de tarjeta"><br><br>
+    <input type="text" placeholder="Fecha de expiración"><br><br>
+    <input type="text" placeholder="CVV"><br><br>
+    <button onclick="procesarPago()">Pagar</button>
+  </div>
+
+  <div id="confirmacionPago"></div>
+
+  <script src="script.js"></script>
+</body>
+<div id="menu-container"></div>
+<script>
+  fetch('menu.html')
+    .then(res => res.text())
+    .then(html => {
+      document.getElementById('menu-container').innerHTML = html;
+    });
+</script>
+
+</html>

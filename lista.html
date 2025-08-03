@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lista de Tareas Interactiva</title>
+  <style>
+    .menu {
+  background-color: #0078d4;
+  padding: 10px;
+  text-align: center;
+}
+
+.menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.menu li {
+  display: inline;
+  margin: 0 15px;
+}
+
+.menu a {
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.menu a:hover {
+  text-decoration: underline;
+}
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      padding: 30px;
+      max-width: 700px;
+      margin: auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    input, button {
+      font-size: 16px;
+    }
+
+    #nuevaTarea, #busqueda {
+      width: 70%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    #agregarBtn, #ordenarBtn {
+      padding: 10px 15px;
+      background-color: #0078d4;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-left: 5px;
+      margin-bottom: 10px;
+    }
+
+    ul {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    li {
+      background: white;
+      padding: 10px;
+      margin-bottom: 8px;
+      border-radius: 5px;
+      border-left: 5px solid #0078d4;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    li:hover {
+      background-color: #e6f0ff;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      width: 100%;
+    }
+
+    input.editable {
+      width: 100%;
+      padding: 8px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="menu">
+  <ul>
+    <li><a href="carrito.html">🛒 Carrito</a></li>
+    <li><a href="tareas.html">📋 Tareas</a></li>
+    <li><a href="trivia.html">🧠 Trivia</a></li>
+  </ul>
+</nav>
+
+
+  <h1>📚 Lista de Tareas Interactiva</h1>
+
+  <input type="text" id="nuevaTarea" placeholder="Escribe una nueva tarea..." />
+  <button id="agregarBtn">➕ Agregar</button>
+
+  <input type="text" id="busqueda" placeholder="🔍 Buscar tareas..."/>
+  <button id="ordenarBtn">🔤 Ordenar A-Z</button>
+
+  <ul id="listaTareas"></ul>
+
+  <script>
+    // Enlaces educativos predeterminados
+    const enlaces = {
+      "Aprender JavaScript": "https://developer.mozilla.org/es/docs/Web/JavaScript",
+      "Practicar HTML y CSS": "https://www.freecodecamp.org/learn/responsive-web-design/",
+      "Crear proyectos pequeños": "https://www.frontendmentor.io/challenges",
+      "Leer documentación": "https://developer.mozilla.org/es/",
+      "Unirme a comunidades de desarrollo": "https://dev.to/",
+      "Contribuir a proyectos de código abierto": "https://opensource.guide/es/how-to-contribute/"
+    };
+
+    let tareas = [];
+
+    const listaTareas = document.getElementById("listaTareas");
+    const inputNuevaTarea = document.getElementById("nuevaTarea");
+    const inputBusqueda = document.getElementById("busqueda");
+    const btnAgregar = document.getElementById("agregarBtn");
+    const btnOrdenar = document.getElementById("ordenarBtn");
+
+    // Cargar tareas desde localStorage
+    function cargarTareas() {
+      const guardadas = localStorage.getItem("tareas");
+      tareas = guardadas ? JSON.parse(guardadas) : [
+        "Aprender JavaScript",
+        "Practicar HTML y CSS",
+        "Crear proyectos pequeños",
+        "Leer documentación",
+        "Unirme a comunidades de desarrollo",
+        "Contribuir a proyectos de código abierto"
+      ];
+    }
+
+    // Guardar tareas en localStorage
+    function guardarTareas() {
+      localStorage.setItem("tareas", JSON.stringify(tareas));
+    }
+
+    function renderizarTareas(filtro = "") {
+      listaTareas.innerHTML = "";
+      tareas
+        .filter(t => t.toLowerCase().includes(filtro.toLowerCase()))
+        .forEach((tarea, index) => {
+          const li = document.createElement("li");
+          const enlace = document.createElement("a");
+          enlace.href = enlaces[tarea] || "#";
+          enlace.target = "_blank";
+          enlace.textContent = tarea;
+
+          // Doble clic para editar
+          li.ondblclick = (e) => {
+            e.preventDefault();
+            const input = document.createElement("input");
+            input.type = "text";
+            input.value = tarea;
+            input.className = "editable";
+
+            input.onblur = () => {
+              const nuevoTexto = input.value.trim();
+              if (nuevoTexto) {
+                if (!enlaces[nuevoTexto] && enlaces[tarea]) {
+                  enlaces[nuevoTexto] = enlaces[tarea]; // mantener enlace si cambia nombre
+                }
+                delete enlaces[tarea]; // eliminar anterior si renombra
+                tareas[index] = nuevoTexto;
+                guardarTareas();
+                renderizarTareas(inputBusqueda.value);
+              }
+            };
+
+            input.onkeypress = (e) => {
+              if (e.key === "Enter") input.blur();
+            };
+
+            li.innerHTML = "";
+            li.appendChild(input);
+            input.focus();
+          };
+
+          li.appendChild(enlace);
+          listaTareas.appendChild(li);
+        });
+    }
+
+    // Agregar nueva tarea
+    btnAgregar.onclick = () => {
+      const nueva = inputNuevaTarea.value.trim();
+      if (nueva && !tareas.includes(nueva)) {
+        tareas.push(nueva);
+        guardarTareas();
+        renderizarTareas(inputBusqueda.value);
+        inputNuevaTarea.value = "";
+      }
+    };
+
+    // Ordenar alfabéticamente
+    btnOrdenar.onclick = () => {
+      tareas.sort((a, b) => a.localeCompare(b));
+      guardarTareas();
+      renderizarTareas(inputBusqueda.value);
+    };
+
+    // Filtrar en tiempo real
+    inputBusqueda.addEventListener("input", () => {
+      renderizarTareas(inputBusqueda.value);
+    });
+
+    // Inicializar
+    cargarTareas();
+    renderizarTareas();
+  </script>
+
+</body>
+<div id="menu-container"></div>
+<script>
+  fetch('menu.html')
+    .then(res => res.text())
+    .then(html => {
+      document.getElementById('menu-container').innerHTML = html;
+    });
+</script>
+
+</html>
+<script>
+    // Cargar tareas al inicio
+    cargarTareas();
+    renderizarTareas();
+  </script>
